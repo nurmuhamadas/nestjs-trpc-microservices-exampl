@@ -1,135 +1,240 @@
-# Turborepo starter
+# NestJS tRPC Microservices Example
 
-This Turborepo starter is maintained by the Turborepo core team.
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-blue.svg)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-11.0.1-red.svg)](https://nestjs.com/)
+[![tRPC](https://img.shields.io/badge/tRPC-11.7.1-blue.svg)](https://trpc.io/)
+[![Turbo](https://img.shields.io/badge/Turbo-2.6.0-orange.svg)](https://turbo.build/)
+[![PNPM](https://img.shields.io/badge/PNPM-9.0.0-yellow.svg)](https://pnpm.io/)
 
-## Using this example
+A modern microservices architecture built with NestJS and tRPC, demonstrating scalable service communication patterns using TypeScript and monorepo tooling.
 
-Run the following command:
+## Project Overview
 
-```sh
-npx create-turbo@latest
-```
+This project showcases a microservices architecture where two independent services (`items` and `payments`) communicate seamlessly using tRPC for type-safe API interactions. The `items` service handles item management and integrates with the `payments` service to validate payment information during item creation. Built with NestJS for robust backend development, tRPC for end-to-end type safety, and Turborepo for efficient monorepo management.
 
-## What's inside?
+### Key Features
 
-This Turborepo includes the following packages/apps:
+- **Microservices Architecture**: Decoupled services running independently on different ports
+- **Type-Safe Communication**: tRPC ensures compile-time type safety across service boundaries
+- **Monorepo Management**: Turborepo handles build orchestration and caching
+- **RESTful APIs**: Traditional REST endpoints for external integrations
+- **Modular Design**: Clean separation of concerns with dedicated modules
+- **Configuration Management**: Environment-based configuration with NestJS ConfigModule
+- **Testing Ready**: Jest setup for unit and e2e testing
+- **Code Quality**: ESLint and Prettier for consistent code standards
 
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+### Architecture
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+┌─────────────────┐    tRPC     ┌─────────────────┐
+│   Items Service │◄───────────►│ Payments Service│
+│    (Port 3000)  │             │   (Port 3001)   │
+│                 │             │                 │
+│ • Item CRUD     │             │ • Payment CRUD  │
+│ • Payment       │             │ • tRPC Router   │
+│   Validation    │             │                 │
+└─────────────────┘             └─────────────────┘
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+**Service Communication Flow:**
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+1. Items service receives a create item request with payment ID
+2. Items service calls Payments service via tRPC to validate payment exists
+3. Payments service returns payment details or throws NotFoundException
+4. Items service creates item with validated payment reference
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+**Benefits:**
 
-### Develop
+- **Scalability**: Services can be scaled independently
+- **Modularity**: Each service focuses on specific business domain
+- **Type Safety**: tRPC prevents runtime errors from API mismatches
+- **Maintainability**: Clear boundaries and responsibilities
+- **Performance**: Efficient communication with minimal overhead
 
-To develop all apps and packages, run the following command:
+## Installation
 
-```
-cd my-turborepo
+### Prerequisites
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+- Node.js 18+
+- PNPM 9.0.0+
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+### Setup
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+1. **Clone the repository:**
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+   ```bash
+   git clone <repository-url>
+   cd nestjs-trpc-microservices
+   ```
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+2. **Install dependencies:**
 
-### Remote Caching
+   ```bash
+   pnpm install
+   ```
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+3. **Environment Configuration:**
+   Create `.env` files in each service directory:
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+   `apps/items/.env`:
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+   ```env
+   PORT=3000
+   PAYMENTS_URL=http://localhost:3001
+   ```
 
-```
-cd my-turborepo
+   `apps/payments/.env`:
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
+   ```env
+   PORT=3001
+   ```
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
+## Usage
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### Development
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+Start all services in development mode:
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+pnpm run dev
 ```
 
-## Useful Links
+Start individual services:
 
-Learn more about the power of Turborepo:
+```bash
+# Items service
+cd apps/items && pnpm run dev
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+# Payments service
+cd apps/payments && pnpm run dev
+```
+
+### Building
+
+Build all services:
+
+```bash
+pnpm run build
+```
+
+Build specific service:
+
+```bash
+cd apps/items && pnpm run build
+cd apps/payments && pnpm run build
+```
+
+### API Endpoints
+
+#### Items Service (Port 3000)
+
+**Create Item**
+
+```http
+POST /items
+Content-Type: application/json
+
+{
+  "name": "Sample Item",
+  "description": "A sample item description",
+  "price": 29.99,
+  "paymentId": 1
+}
+```
+
+**Response:**
+
+```json
+{
+  "id": 1,
+  "name": "Sample Item",
+  "description": "A sample item description",
+  "price": 29.99,
+  "paymentId": 1
+}
+```
+
+#### Payments Service (Port 3001)
+
+**Create Payment**
+
+```http
+POST /payments
+Content-Type: application/json
+
+{
+  "number": 1234567890123456,
+  "code": 123,
+  "expiration": "12/25"
+}
+```
+
+**Response:**
+
+```json
+{
+  "id": 1,
+  "number": 1234567890123456,
+  "code": 123,
+  "expiration": "12/25"
+}
+```
+
+**Get Payment (tRPC)**
+
+```typescript
+// Via tRPC client
+const payment = await paymentsClient.payments.getPayment.query({ id: 1 });
+```
+
+## Development
+
+### Code Quality
+
+```bash
+# Lint code
+pnpm run lint
+
+# Format code
+pnpm run format
+
+# Type checking
+pnpm run check-types
+```
+
+### Testing
+
+```bash
+# Run all tests
+pnpm run test
+
+# Run e2e tests
+cd apps/items && pnpm run test:e2e
+cd apps/payments && pnpm run test:e2e
+```
+
+## Project Structure
+
+```
+nestjs-trpc-microservices/
+├── apps/
+│   ├── items/                 # Items microservice
+│   │   ├── src/
+│   │   │   ├── clients/       # tRPC clients for inter-service comms
+│   │   │   ├── items/         # Items domain logic
+│   │   │   └── main.ts        # Application bootstrap
+│   │   └── package.json
+│   └── payments/              # Payments microservice
+│       ├── src/
+│       │   ├── payments/      # Payments domain logic
+│       │   └── main.ts        # Application bootstrap
+│       └── package.json
+├── packages/
+│   ├── trpc/                  # Shared tRPC types and routers
+│   ├── eslint-config/         # Shared ESLint configuration
+│   └── typescript-config/     # Shared TypeScript configuration
+├── package.json               # Root package.json with scripts
+├── turbo.json                 # Turborepo configuration
+└── pnpm-workspace.yaml        # PNPM workspace configuration
+```
